@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine?</title>
+<style>
+* { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ffd1e8, #fff5fa);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Hearts (HTML-defined for instant load) */
+.heart {
+  position: absolute;
+  bottom: -40px;
+  font-size: 24px;
+  color: rgba(255,70,120,0.55);
+  animation-name: floatUp;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes floatUp {
+  from { transform: translateY(0); opacity:1; }
+  to { transform: translateY(-110vh); opacity:0; }
+}
+
+/* Card */
+.card {
+  background: white;
+  width: 420px;
+  padding: 30px;
+  border-radius: 22px;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+h1 { margin-bottom: 12px; color: #e6005c; }
+p { min-height: 24px; color: #555; margin-bottom: 18px; }
+
+/* Media */
+.media-box {
+  height: 220px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.emoji-stage {
+  font-size: 96px;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  transform: scale(0.9);
+}
+.emoji-stage.show {
+  opacity: 1;
+  transform: scale(1);
+}
+.media-box img {
+  max-height: 100%;
+  border-radius: 16px;
+  display: none;
+}
+
+/* Buttons */
+.buttons { position: relative; height: 90px; }
+button {
+  border: none;
+  border-radius: 999px;
+  font-size: 16px;
+}
+#yesBtn {
+  background: #ff4d79;
+  color: white;
+  padding: 12px 26px;
+  position: absolute;
+  left: 40px;
+  top: 22px;
+  cursor: pointer;
+}
+#noBtn {
+  background: #e0e0e0;
+  color: #666;
+  position: absolute;
+  right: 40px;
+  top: 22px;
+  width: 110px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: width 0.2s ease, height 0.2s ease, left 0.2s ease, top 0.2s ease;
+}
+
+/* Final content */
+.final-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.final-content p {
+  margin-top: 12px;
+  font-size: 20px;
+  color: #e6005c;
+}
+.final-content img {
+  max-height: 220px;
+  border-radius: 16px;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Hearts (direct HTML for instant load) -->
+<div class="heart" style="left:5vw; animation-duration:10s;">❤</div>
+<div class="heart" style="left:15vw; animation-duration:8s;">❤</div>
+<div class="heart" style="left:25vw; animation-duration:12s;">❤</div>
+<div class="heart" style="left:35vw; animation-duration:9s;">❤</div>
+<div class="heart" style="left:45vw; animation-duration:11s;">❤</div>
+<div class="heart" style="left:55vw; animation-duration:10s;">❤</div>
+<div class="heart" style="left:65vw; animation-duration:12s;">❤</div>
+<div class="heart" style="left:75vw; animation-duration:9s;">❤</div>
+<div class="heart" style="left:85vw; animation-duration:11s;">❤</div>
+
+<div class="card">
+  <h1 id="question">Will you be my Valentine? 💘</h1>
+  <p id="subtext"></p>
+  <div class="media-box">
+    <div id="emoji" class="emoji-stage">💘</div>
+    <img id="finalGif" />
+  </div>
+  <div class="buttons" id="buttons">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<script>
+/* ========== Stage logic ========== */
+const finalGifSrc = "https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif";
+new Image().src = finalGifSrc; // preload
+
+const stages = [
+  { text: "", emoji: "💘" },
+  { text: "No takebacks!", emoji: "🤔" },
+  { text: "Are you sure?", emoji: "😳" },
+  { text: "Last chance 💘", final: true }
+];
+
+let stage = 0;
+let noWidth = 110;
+let noHeight = 44;
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const buttons = document.getElementById("buttons");
+const subtext = document.getElementById("subtext");
+const emoji = document.getElementById("emoji");
+const question = document.getElementById("question");
+const finalGif = document.getElementById("finalGif");
+
+emoji.classList.add("show");
+
+function resetNo() {
+  noWidth = 110;
+  noHeight = 44;
+  noBtn.style.width = noWidth + "px";
+  noBtn.style.height = noHeight + "px";
+  noBtn.style.right = "40px";
+  noBtn.style.top = "22px";
+  noBtn.style.left = "auto";
+}
+
+/* YES click */
+yesBtn.addEventListener("click", () => {
+  stage++;
+  if (stage < stages.length - 1) {
+    subtext.textContent = stages[stage].text;
+    emoji.textContent = stages[stage].emoji;
+    emoji.classList.add("show");
+    resetNo();
+    return;
+  }
+
+  /* FINAL STATE */
+  question.textContent = "Right choice baby! 😄💖";
+  subtext.textContent = "";
+  buttons.remove();
+  emoji.style.display = "none";
+
+  // Show final GIF smoothly
+  finalGif.src = finalGifSrc;
+  finalGif.style.display = "block";
+});
+
+/* No hover */
+buttons.addEventListener("mousemove", (e) => {
+  if (stage >= stages.length - 1) return;
+
+  const noRect = noBtn.getBoundingClientRect();
+  const yesRect = yesBtn.getBoundingClientRect();
+  const btnRect = buttons.getBoundingClientRect();
+
+  const dist = Math.hypot(
+    e.clientX - (noRect.left + noRect.width / 2),
+    e.clientY - (noRect.top + noRect.height / 2)
+  );
+
+  if (dist < 80) {
+    let x, y;
+    do {
+      x = Math.random() * (buttons.clientWidth - noRect.width);
+      y = Math.random() * (buttons.clientHeight - noRect.height);
+    } while (
+      x + noRect.width > yesRect.left - btnRect.left &&
+      x < yesRect.right - btnRect.left &&
+      y + noRect.height > yesRect.top - btnRect.top &&
+      y < yesRect.bottom - btnRect.top
+    );
+
+    noWidth = Math.max(60, noWidth - 6);
+    noHeight = Math.max(28, noHeight - 4);
+
+    noBtn.style.width = noWidth + "px";
+    noBtn.style.height = noHeight + "px";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+});
+</script>
+</body>
+</html>
